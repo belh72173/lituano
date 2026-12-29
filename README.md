@@ -1,0 +1,32 @@
+# Gintaras · Aprende lituano
+
+PWA personal para aprender lituano desde español: 5 niveles, 35 módulos, 71 lecciones y 527 palabras.
+
+## Comandos
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Instala dependencias |
+| `npm run dev` | Desarrollo en http://localhost:5173 |
+| `npm run build` | Comprueba tipos y genera `dist/` |
+| `npm run preview` | Sirve `dist/` en http://localhost:4173 (con modo offline) |
+| `npm run phone` | Sirve `dist/` en la red local (HTTP: sin modo offline) |
+| `npm test` | Tests de fechas, rachas, SRS, corrección y ejercicios |
+| `npm run content` | Revisa estructura y ortografía del curso |
+
+## Instalar en el móvil
+La instalación completa necesita HTTPS. Publica `dist/` en un hosting estático (Netlify, GitHub Pages, Cloudflare Pages...).
+- Android (Chrome): menú ⋮ → Instalar aplicación.
+- iPhone (Safari): Compartir → Añadir a pantalla de inicio.
+
+El progreso vive en el dispositivo (localStorage). Exporta copias desde Perfil.
+
+## Estructura
+- `src/data/` contenido del curso (una línea por palabra/frase)
+- `src/lib/` reglas: rachas, XP, SRS, generador de ejercicios, audio, PWA
+- `src/screens/`, `src/components/` interfaz
+
+## Contenido y audio
+La ortografía se valida con un diccionario Hunspell lituano; la gramática no ha sido revisada por un hablante nativo.
+El audio usa la voz lituana del sistema (Web Speech). Sin ella se muestra la pronunciación aproximada.
+
+Iconos: UIcons by Flaticon.
