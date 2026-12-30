@@ -47,7 +47,9 @@ export const initialState = (): State => ({
   achievements: {},
 })
 
-const KEY = 'gintaras.state.v1'
+/** Clave de la versión sin perfiles; cada perfil guarda en `stateKey(id)`. */
+export const LEGACY_KEY = 'gintaras.state.v1'
+export const stateKey = (id: string) => `${LEGACY_KEY}.${id}`
 
 /** Valida y completa un estado guardado o importado. Lanza si no es reconocible. */
 export function parseState(raw: string): State {
@@ -61,15 +63,15 @@ export function parseState(raw: string): State {
 
 export let storageError = ''
 
-function load(): State {
+function load(key: string): State {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(key)
     return raw ? parseState(raw) : initialState()
   } catch {
     storageError = 'No se pudo leer el progreso guardado. Se ha conservado una copia y empiezas de cero.'
     try {
-      const raw = localStorage.getItem(KEY)
-      if (raw) localStorage.setItem(`${KEY}.corrupto`, raw)
+      const raw = localStorage.getItem(key)
+      if (raw) localStorage.setItem(`${key}.corrupto`, raw)
     } catch {
       /* sin almacenamiento */
     }
@@ -77,16 +79,26 @@ function load(): State {
   }
 }
 
-let state = load()
+/** Clave del perfil abierto; null sin sesión. */
+let key: string | null = null
+let state = initialState()
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
+
+export function openState(id: string | null) {
+  key = id ? stateKey(id) : null
+  storageError = ''
+  state = key ? load(key) : initialState()
+  emit()
+}
 
 export const getState = () => state
 
 export function setState(update: State | ((s: State) => State)) {
+  if (!key) return
   state = typeof update === 'function' ? update(state) : update
   try {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    localStorage.setItem(key, JSON.stringify(state))
   } catch {
     storageError = 'El navegador no permite guardar (¿modo privado?). El progreso se perderá al cerrar.'
   }
@@ -94,9 +106,9 @@ export function setState(update: State | ((s: State) => State)) {
 }
 
 // Sincroniza si hay dos pestañas abiertas.
-window.addEventListener('storage', (e) => {
-  if (e.key === KEY) {
-    state = load()
+globalThis.window?.addEventListener('storage', (e) => {
+  if (key && e.key === key) {
+    state = load(key)
     emit()
   }
 })

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Button, Card, Icon, Stork } from './components/ui.tsx'
+import { useAccounts } from './lib/accounts.ts'
 import { dayKey } from './lib/date.ts'
 import { applyUpdate, usePwa } from './lib/pwa.ts'
 import { go, useRoute } from './lib/router.ts'
-import { setState, storageError, useStore } from './lib/store.ts'
+import { getState, setState, storageError, useStore } from './lib/store.ts'
+import { Auth } from './screens/Auth.tsx'
 import { Flashcards } from './screens/Flashcards.tsx'
 import { Home } from './screens/Home.tsx'
 import { Learn } from './screens/Learn.tsx'
@@ -52,7 +54,7 @@ function useToday() {
 }
 
 function Welcome() {
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => getState().name)
   const [goal, setGoal] = useState(50)
   return (
     <form
@@ -85,6 +87,7 @@ function Welcome() {
 export default function App() {
   const route = useRoute()
   const { onboarded } = useStore()
+  const { current } = useAccounts()
   const { updateReady } = usePwa()
   const today = useToday()
   const [warning, setWarning] = useState(true)
@@ -95,6 +98,7 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [section])
 
+  if (!current) return <Auth />
   if (!onboarded) return <Welcome />
   if (section === 'leccion' && arg) return <Lesson id={arg} />
   if (section === 'repaso' && arg) return <Flashcards key={arg} deck={arg} />

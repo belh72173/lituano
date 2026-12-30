@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { AccountSettings } from '../components/AccountSettings.tsx'
 import { Button, Card, Header, Icon, SectionTitle } from '../components/ui.tsx'
 import { dayKey } from '../lib/date.ts'
 import { ACCENTS, titleFor, xpLevel } from '../lib/game.ts'
@@ -75,10 +76,12 @@ export function Profile() {
 
       <Card className="flex flex-col gap-6">
         <label className="block">
-          <span className="mb-2 block font-bold">Tu nombre</span>
+          <span className="mb-2 block font-bold">Cómo te llamamos</span>
           <input value={s.name} maxLength={24} onChange={(e) => set({ name: e.target.value })} placeholder="¿Cómo te llamas?" className="w-full rounded-xl border-2 border-line bg-card px-4 py-3 outline-none focus:border-accent" />
         </label>
       </Card>
+
+      <AccountSettings />
 
       <SectionTitle>Metas</SectionTitle>
       <Card className="flex flex-col gap-6">
@@ -134,7 +137,7 @@ export function Profile() {
 
       <SectionTitle>Tus datos</SectionTitle>
       <Card>
-        <p className="text-sm text-mute">Todo se guarda solo en este dispositivo. Haz una copia de vez en cuando.</p>
+        <p className="text-sm text-mute">El progreso de este perfil se guarda solo en este dispositivo. Haz una copia de vez en cuando.</p>
         <Button variant="soft" className="mt-4" onClick={exportData}><Icon name="download" /> Exportar progreso</Button>
         <Button variant="ghost" className="mt-3" onClick={() => file.current?.click()}><Icon name="upload" /> Importar copia</Button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { importData(e.target.files?.[0]); e.target.value = '' }} />

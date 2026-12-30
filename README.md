@@ -20,6 +20,10 @@ La instalación completa necesita HTTPS. Publica `dist/` en un hosting estático
 
 El progreso vive en el dispositivo (localStorage). Exporta copias desde Perfil.
 
+## Perfiles
+
+Varios perfiles por dispositivo, cada uno con contraseña, avatar y progreso propios. Al crear uno se muestra un código de recuperación. No hay servidor: los perfiles no se sincronizan entre dispositivos (usa Exportar/Importar) y la contraseña no cifra los datos guardados.
+
 ## Estructura
 - `src/data/` contenido del curso (una línea por palabra/frase)
 - `src/lib/` reglas: rachas, XP, SRS, generador de ejercicios, audio, PWA
