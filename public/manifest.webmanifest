@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Gintaras · Aprende lituano",
-  "short_name": "Gintaras",
-  "description": "Aprende lituano desde cero, en español.",
+  "name": "Amberlingo · Idiomas del este de Europa",
+  "short_name": "Amberlingo",
+  "description": "Aprende idiomas del este de Europa desde cero, en español.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

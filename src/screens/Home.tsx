@@ -1,6 +1,7 @@
 import { BarChart, WeekStrip } from '../components/Activity.tsx'
 import { Bar, Button, Card, Icon, Ring, SectionTitle, Stork } from '../components/ui.tsx'
-import { LEVELS } from '../data/course.ts'
+import { LEVELS, WORD_BY_ID } from '../data/course.ts'
+import { LANG } from '../data/languages.ts'
 import { dayKey, parseDay, weekOf } from '../lib/date.ts'
 import { activeDays, courseProgress, emptyDay, nextLesson, titleFor, xpLevel } from '../lib/game.ts'
 import { go } from '../lib/router.ts'
@@ -21,9 +22,10 @@ export function Home() {
   const weekDays = week.filter((d) => active.has(d.key)).length
   const weekXp = week.reduce((n, d) => n + d.stats.xp, 0)
   const weekMin = Math.round(week.reduce((n, d) => n + d.stats.seconds, 0) / 60)
-  const due = Object.values(s.cards).filter((c) => isDue(c, today)).length
+  const due = Object.entries(s.cards).filter(([id, c]) => WORD_BY_ID.has(id) && isDue(c, today)).length
   const hour = new Date().getHours()
-  const hello = hour < 12 ? ['Labas rytas', 'Buenos días'] : hour < 19 ? ['Laba diena', 'Buenas tardes'] : ['Labas vakaras', 'Buenas noches']
+  const part = hour < 12 ? 0 : hour < 19 ? 1 : 2
+  const hello = [LANG.hello[part], ['Buenos días', 'Buenas tardes', 'Buenas noches'][part]]
   const studiedToday = active.has(today)
 
   return (
@@ -38,7 +40,13 @@ export function Home() {
         </div>
       </header>
 
-      <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+      <button type="button" onClick={() => go('idiomas')} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-left font-bold active:scale-[0.99]">
+        <Icon name="globe" className="text-accent" />
+        <span className="flex-1">Aprendes {LANG.name.toLowerCase()}</span>
+        <span className="text-sm text-accent-ink">Cambiar</span>
+      </button>
+
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[
           { icon: 'flame', value: streak, label: 'Racha' },
           { icon: 'trophy', value: bestStreak(active), label: 'Récord' },

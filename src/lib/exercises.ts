@@ -1,4 +1,5 @@
 import { LESSONS, WORDS } from '../data/course.ts'
+import { LANG } from '../data/languages.ts'
 import type { Lesson, Phrase, Word } from '../data/types.ts'
 import { pronounce } from './pronounce.ts'
 import { shuffle } from './text.ts'
@@ -18,7 +19,8 @@ export type Exercise = Base &
     | { kind: 'speak'; text: string; meaning: string }
   )
 
-const explainWord = (w: Word) => `«${w.lt}» significa «${w.es}». Ejemplo: ${w.exLt} → ${w.exEs}`
+const explainWord = (w: Word) => `«${w.lt}» significa «${w.es}».${w.exLt ? ` Ejemplo: ${w.exLt} → ${w.exEs}` : ''}`
+const inLang = () => LANG.name.toLowerCase()
 const explainPhrase = (p: Phrase, l: Lesson) => p.note ?? (l.notes[0] ? `${l.notes[0][0]}: ${l.notes[0][1]}` : `«${p.lt}» → ${p.es}`)
 
 /** Parte una frase en fichas, sin puntuación. */
@@ -41,20 +43,22 @@ export function buildLesson(lesson: Lesson, hasVoice: boolean): Exercise[] {
   const long = phrases.filter((p) => tokens(p.lt).length >= 2 && !p.lt.includes('___'))
 
   const toEs = (w: Word) => choice('¿Qué significa?', w.lt, w.es, esPool, { explain: explainWord(w), wordId: w.id, speakPrompt: w.lt })
-  const toLt = (w: Word) => choice('Elige la traducción al lituano', w.es, w.lt, ltPool, { explain: explainWord(w), wordId: w.id })
+  const toLt = (w: Word) => choice(`Elige la traducción al ${inLang()}`, w.es, w.lt, ltPool, { explain: explainWord(w), wordId: w.id })
 
   const listen = (w: Word): Exercise =>
     hasVoice
       ? choice('Escucha y elige', '¿Qué palabra oyes?', w.lt, ltPool, { audio: w.lt, explain: explainWord(w), wordId: w.id })
-      : choice('Reconoce el sonido', `Suena «${pronounce(w.lt)}»`, w.lt, ltPool, { sub: 'Sin voz lituana en este dispositivo: te mostramos la pronunciación.', explain: explainWord(w), wordId: w.id })
+      : choice('Reconoce el sonido', `Suena «${pronounce(w.lt)}»`, w.lt, ltPool, { sub: 'Sin voz de este idioma en tu dispositivo: te mostramos la pronunciación.', explain: explainWord(w), wordId: w.id })
 
   const sound = (w: Word): Exercise =>
     choice('Identifica la pronunciación', w.lt, pronounce(w.lt), ltPool.map(pronounce), { sub: '¿Cómo suena?', explain: `${explainWord(w)} Se pronuncia aproximadamente «${pronounce(w.lt)}».`, wordId: w.id })
 
   const complete = (w: Word): Exercise => {
-    const special = [...w.lt].findIndex((c) => 'ąčęėįšųūž'.includes(c))
-    const size = Math.min(2, w.lt.length - 1)
-    const start = special >= 0 ? Math.min(special, w.lt.length - size) : Math.max(1, Math.floor(w.lt.length / 2) - 1)
+    const special = LANG.cyrillic ? -1 : [...w.lt].findIndex((c) => LANG.keys.includes(c))
+    const size = Math.max(1, Math.min(2, w.lt.length - 1))
+    let start = special >= 0 ? Math.min(special, w.lt.length - size) : Math.max(0, Math.floor(w.lt.length / 2) - 1)
+    // Nunca a caballo entre dos palabras: se pide el principio de la última.
+    if (w.lt.slice(start, start + size).includes(' ')) start = w.lt.lastIndexOf(' ') + 1
     return {
       kind: 'complete',
       label: 'Completa la palabra',
@@ -75,7 +79,7 @@ export function buildLesson(lesson: Lesson, hasVoice: boolean): Exercise[] {
     const extra = distractors(other.filter((t) => !own.some((o) => o.toLowerCase() === t.toLowerCase())), '', 3)
     return {
       kind: 'order',
-      label: lang === 'lt' ? 'Construye la frase en lituano' : 'Traduce al español',
+      label: lang === 'lt' ? `Construye la frase en ${inLang()}` : 'Traduce al español',
       prompt: lang === 'lt' ? p.es : p.lt,
       speakPrompt: lang === 'es' ? p.lt : undefined,
       answer: target,
@@ -98,12 +102,12 @@ export function buildLesson(lesson: Lesson, hasVoice: boolean): Exercise[] {
   exercises.push(complete(pick(6)))
   if (long[1]) exercises.push(order(long[1], 'es'))
   const typed = pick(7)
-  exercises.push({ kind: 'type', label: 'Escribe en lituano', prompt: typed.es, answer: typed.lt, lang: 'lt', isWord: true, explain: explainWord(typed), wordId: typed.id })
+  exercises.push({ kind: 'type', label: `Escribe en ${inLang()}`, prompt: typed.es, answer: typed.lt, lang: 'lt', isWord: true, explain: explainWord(typed), wordId: typed.id })
   const read = pick(8)
   exercises.push({ kind: 'type', label: 'Escribe en español', prompt: read.lt, answer: read.es, lang: 'es', isWord: true, speakPrompt: read.lt, explain: explainWord(read), wordId: read.id })
   if (long[2]) exercises.push(order(long[2], 'lt'))
   const sentence = [...phrases].sort((a, b) => tokens(a.lt).length - tokens(b.lt).length).find((p) => tokens(p.lt).length >= 2)
-  if (sentence) exercises.push({ kind: 'type', label: 'Escribe la frase en lituano', prompt: sentence.es, answer: sentence.lt, lang: 'lt', isWord: false, explain: explainPhrase(sentence, lesson) })
+  if (sentence) exercises.push({ kind: 'type', label: `Escribe la frase en ${inLang()}`, prompt: sentence.es, answer: sentence.lt, lang: 'lt', isWord: false, explain: explainPhrase(sentence, lesson) })
   const said = phrases[phrases.length - 1]
   if (said) exercises.push({ kind: 'speak', label: 'Practica la pronunciación', text: said.lt, meaning: said.es, explain: explainPhrase(said, lesson) })
 

@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { AccountSettings } from '../components/AccountSettings.tsx'
 import { Button, Card, Header, Icon, SectionTitle } from '../components/ui.tsx'
+import { LANG } from '../data/languages.ts'
+import { go } from '../lib/router.ts'
 import { dayKey } from '../lib/date.ts'
 import { ACCENTS, titleFor, xpLevel } from '../lib/game.ts'
 import { isIOS, isStandalone, promptInstall, usePwa } from '../lib/pwa.ts'
@@ -54,7 +56,7 @@ export function Profile() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `gintaras-${dayKey()}.json`
+    a.download = `amberlingo-${dayKey()}.json`
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setMessage('Copia descargada.')
@@ -66,7 +68,7 @@ export function Profile() {
       setState(parseState(await f.text()))
       setMessage('Progreso restaurado.')
     } catch {
-      setMessage('No se pudo importar: el archivo no es una copia válida de Gintaras.')
+      setMessage('No se pudo importar: el archivo no es una copia válida de Amberlingo.')
     }
   }
 
@@ -79,6 +81,11 @@ export function Profile() {
           <span className="mb-2 block font-bold">Cómo te llamamos</span>
           <input value={s.name} maxLength={24} onChange={(e) => set({ name: e.target.value })} placeholder="¿Cómo te llamas?" className="w-full rounded-xl border-2 border-line bg-card px-4 py-3 outline-none focus:border-accent" />
         </label>
+      </Card>
+
+      <SectionTitle>Idioma</SectionTitle>
+      <Card>
+        <Button variant="soft" onClick={() => go('idiomas')}><Icon name="globe" /> {LANG.name} · Cambiar</Button>
       </Card>
 
       <AccountSettings />
@@ -119,12 +126,12 @@ export function Profile() {
               Reproducir audio automáticamente
               <input type="checkbox" checked={s.autoAudio} onChange={(e) => set({ autoAudio: e.target.checked })} className="size-6 accent-[var(--accent)]" />
             </label>
-            <Button variant="soft" className="mt-4" onClick={() => speak('Labas! Aš mokausi lietuvių kalbos.')}><Icon name="volume" /> Probar la voz</Button>
+            <Button variant="soft" className="mt-4" onClick={() => speak(LANG.sample)}><Icon name="volume" /> Probar la voz</Button>
           </>
         ) : (
           <>
-            <p className="font-bold">No hay voz lituana en este dispositivo</p>
-            <p className="mt-1 text-sm text-mute">Mientras tanto verás la pronunciación escrita. En Android: Ajustes → Síntesis de voz → Servicios de voz de Google → Instalar datos de voz → Lituano. Después reinicia la app. No todos los sistemas ofrecen voz lituana.</p>
+            <p className="font-bold">No hay voz en {LANG.name.toLowerCase()} en este dispositivo</p>
+            <p className="mt-1 text-sm text-mute">Mientras tanto verás la pronunciación escrita. En Android: Ajustes → Síntesis de voz → Servicios de voz de Google → Instalar datos de voz → {LANG.name}. Después reinicia la app. No todos los sistemas ofrecen voz en todos los idiomas.</p>
           </>
         )}
       </Card>
@@ -145,7 +152,7 @@ export function Profile() {
         <Button variant="ghost" className="mt-3 !text-bad" onClick={() => setConfirming(true)}><Icon name="trash" /> Reiniciar progreso</Button>
       </Card>
 
-      <p className="mt-6 text-center text-xs text-mute">Gintaras («ámbar») · Iconos: <a className="underline" href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">UIcons by Flaticon</a></p>
+      <p className="mt-6 text-center text-xs text-mute">Amberlingo · Iconos: <a className="underline" href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">UIcons by Flaticon</a></p>
 
       {confirming && (
         <div className="fixed inset-0 z-30 flex items-end bg-black/50 p-4" role="alertdialog" aria-modal="true" aria-label="Reiniciar progreso">
@@ -154,7 +161,7 @@ export function Profile() {
             <p className="mt-1 text-mute">Se eliminan XP, rachas, lecciones, tarjetas y logros. No se puede deshacer.</p>
             <Button className="mt-4" variant="ghost" onClick={() => setConfirming(false)}>Cancelar</Button>
             <Button className="mt-3" variant="bad" onClick={() => {
-              setState({ ...initialState(), onboarded: true, name: s.name, theme: s.theme })
+              setState({ ...initialState(), onboarded: true, language: s.language, name: s.name, theme: s.theme })
               setConfirming(false)
               setMessage('Progreso reiniciado.')
             }}>Sí, borrar todo</Button>

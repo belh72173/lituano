@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Icon, Stork } from './components/ui.tsx'
+import { Button, Card, Header, Icon, Stork } from './components/ui.tsx'
+import { LanguagePicker } from './components/LanguagePicker.tsx'
+import { setCourse } from './data/course.ts'
 import { useAccounts } from './lib/accounts.ts'
 import { dayKey } from './lib/date.ts'
+import { refreshVoice } from './lib/speech.ts'
 import { applyUpdate, usePwa } from './lib/pwa.ts'
 import { go, useRoute } from './lib/router.ts'
 import { getState, setState, storageError, useStore } from './lib/store.ts'
@@ -56,6 +59,7 @@ function useToday() {
 function Welcome() {
   const [name, setName] = useState(() => getState().name)
   const [goal, setGoal] = useState(50)
+  const { language } = useStore()
   return (
     <form
       className="rise mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10"
@@ -66,8 +70,10 @@ function Welcome() {
       }}
     >
       <Stork className="mx-auto size-32" />
-      <h1 className="mt-6 text-center font-display text-4xl font-extrabold">Labas! Soy Gandras</h1>
-      <p className="mt-2 text-center text-mute">Te acompaño a aprender lituano, desde cero, 10–15 minutos al día.</p>
+      <h1 className="mt-6 text-center font-display text-4xl font-extrabold">Amberlingo</h1>
+      <p className="mt-2 text-center text-mute">Idiomas del este de Europa, desde cero, 10–15 minutos al día.</p>
+      <p className="mt-8 mb-2 font-bold">¿Qué quieres aprender?</p>
+      <LanguagePicker value={language} onPick={(code) => setState((s) => ({ ...s, language: code }))} />
       <label className="mt-8 font-bold" htmlFor="name">¿Cómo te llamas?</label>
       <input id="name" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre (opcional)" className="mt-2 rounded-2xl border-2 border-line bg-card px-4 py-3.5 text-lg outline-none focus:border-accent" />
       <p className="mt-6 font-bold">Tu objetivo diario</p>
@@ -86,7 +92,10 @@ function Welcome() {
 
 export default function App() {
   const route = useRoute()
-  const { onboarded } = useStore()
+  const { onboarded, language } = useStore()
+  // Antes de pintar nada: todas las pantallas leen el curso abierto.
+  setCourse(language)
+  useEffect(refreshVoice, [language])
   const { current } = useAccounts()
   const { updateReady } = usePwa()
   const today = useToday()
@@ -103,10 +112,28 @@ export default function App() {
   if (section === 'leccion' && arg) return <Lesson id={arg} />
   if (section === 'repaso' && arg) return <Flashcards key={arg} deck={arg} />
 
+  if (section === 'idiomas') {
+    return (
+      <main className="rise mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-10">
+        <button type="button" onClick={() => history.back()} className="mb-3 flex items-center gap-2 py-2 font-bold text-mute">
+          <Icon name="angle-left" /> Volver
+        </button>
+        <Header title="Idiomas" subtitle="Cada idioma guarda su propio progreso. La XP y la racha se comparten." />
+        <LanguagePicker
+          value={language}
+          onPick={(code) => {
+            setState((s) => ({ ...s, language: code }))
+            go('inicio', true)
+          }}
+        />
+      </main>
+    )
+  }
+
   const tab = TABS.find((t) => t.path === section) ?? TABS[0]
   return (
     <>
-      <main key={`${tab.path}-${today}`} className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)]">
+      <main key={`${tab.path}-${today}-${language}`} className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)]">
         {storageError && warning && (
           <Card className="mb-4 !border-bad">
             <p role="alert">{storageError}</p>

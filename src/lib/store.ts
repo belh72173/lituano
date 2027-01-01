@@ -13,6 +13,7 @@ export interface DayStats {
 
 export interface State {
   version: 1
+  language: string
   name: string
   onboarded: boolean
   theme: 'system' | 'light' | 'dark'
@@ -31,6 +32,7 @@ export interface State {
 
 export const initialState = (): State => ({
   version: 1,
+  language: 'lt',
   name: '',
   onboarded: false,
   theme: 'system',
@@ -56,7 +58,7 @@ export function parseState(raw: string): State {
   const data = JSON.parse(raw)
   const isRecord = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v)
   if (!isRecord(data) || data.version !== 1 || !isRecord(data.days) || !isRecord(data.cards) || !isRecord(data.lessons)) {
-    throw new Error('El archivo no es una copia de Gintaras.')
+    throw new Error('El archivo no es una copia de Amberlingo.')
   }
   return { ...initialState(), ...data }
 }

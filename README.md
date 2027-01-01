@@ -1,6 +1,8 @@
-# Gintaras · Aprende lituano
+# Amberlingo
 
-PWA personal para aprender lituano desde español: 5 niveles, 35 módulos, 71 lecciones y 527 palabras.
+PWA en español para aprender idiomas del este de Europa. Lituano con curso completo (5 niveles, 71 lecciones) y curso básico (12 lecciones) de: letón, estonio, polaco, checo, eslovaco, húngaro, rumano, búlgaro, ucraniano, ruso, bielorruso, serbio, croata, bosnio, esloveno, macedonio y albanés.
+
+Los cursos básicos viven en `src/data/langs/`. Las traducciones no han sido revisadas por hablantes nativos.
 
 ## Comandos
 | Comando | Qué hace |

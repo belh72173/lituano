@@ -1,17 +1,20 @@
 import { useSyncExternalStore } from 'react'
+import { LANG } from '../data/languages.ts'
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
 let voice: SpeechSynthesisVoice | undefined
 const listeners = new Set<() => void>()
 
 function refresh() {
-  voice = synth?.getVoices().find((v) => v.lang.toLowerCase().replace('_', '-').startsWith('lt'))
+  voice = synth?.getVoices().find((v) => v.lang.toLowerCase().replace('_', '-').startsWith(LANG.code))
   listeners.forEach((l) => l())
 }
 refresh()
+/** Tras cambiar de idioma hay que buscar otra voz. */
+export const refreshVoice = refresh
 synth?.addEventListener?.('voiceschanged', refresh)
 
-/** true si el dispositivo tiene una voz lituana instalada. */
+/** true si el dispositivo tiene una voz del idioma del curso. */
 export const useVoice = () =>
   useSyncExternalStore(
     (l) => {
@@ -48,7 +51,7 @@ export const canRecognize = Boolean(Ctor)
 
 export function recognize(done: (heard: string[] | null, error?: string) => void) {
   const r = new Ctor()
-  r.lang = 'lt-LT'
+  r.lang = LANG.speech
   r.maxAlternatives = 4
   let settled = false
   const finish = (heard: string[] | null, error?: string) => {

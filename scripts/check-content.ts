@@ -1,6 +1,8 @@
 // Comprueba la estructura del curso y revisa la ortografía lituana con un diccionario Hunspell.
 import { LESSONS, LEVELS, WORDS } from '../src/data/course.ts'
-import { correct } from './speller.ts'
+import { makeSpeller } from './speller.ts'
+
+const correct = makeSpeller('lt')
 
 const problems: string[] = []
 const unknown = new Map<string, string>()

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Bar, Button, Card, Confetti, Icon, SpeakButton, Stork } from '../components/ui.tsx'
+import { LANG } from '../data/languages.ts'
 import { completeReview, rateCard, type Celebration } from '../lib/game.ts'
 import { pronounce } from '../lib/pronounce.ts'
 import { go } from '../lib/router.ts'
@@ -83,7 +84,7 @@ export function Flashcards({ deck }: { deck: string }) {
         <span className="text-sm font-bold text-mute">{index + 1}/{queue.length}</span>
       </div>
       <button type="button" className="mt-4 self-center rounded-full border border-line px-4 py-2 text-sm font-bold" onClick={() => { setReverse(!reverse); setFlipped(false) }}>
-        <Icon name="refresh" /> {reverse ? 'Español → Lituano' : 'Lituano → Español'}
+        <Icon name="refresh" /> {reverse ? `Español → ${LANG.name}` : `${LANG.name} → Español`}
       </button>
 
       <div className="flip flex flex-1 items-center py-5">

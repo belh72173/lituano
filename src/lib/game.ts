@@ -28,7 +28,7 @@ export function xpLevel(xp: number) {
   return { level, into: xp - base, span: next - base, toNext: next - xp }
 }
 
-export const TITLES = ['Huevo curioso', 'Polluelo', 'Cigüeña aprendiz', 'Explorador báltico', 'Caminante de Vilna', 'Narrador', 'Guardián del ámbar', 'Sabio del roble']
+export const TITLES = ['Huevo curioso', 'Polluelo', 'Cigüeña aprendiz', 'Explorador del Este', 'Caminante', 'Narrador', 'Guardián del ámbar', 'Sabio del roble']
 export const titleFor = (level: number) => TITLES[Math.min(level, TITLES.length) - 1]
 
 export const ACCENTS = [
@@ -65,18 +65,17 @@ export interface Achievement {
 
 const passedCount = (s: State) => LESSONS.filter((l) => isPassed(s, l.id)).length
 const learned = (s: State) => Object.keys(s.cards).length
-const firstModule = LEVELS[0].modules[0].lessons
 
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'first', name: 'Primer paso', description: 'Completa tu primera lección', icon: 'flag', goal: 1, value: passedCount },
-  { id: 'module', name: 'Primer módulo', description: 'Completa un módulo entero', icon: 'cube', goal: firstModule.length, value: (s) => Math.max(...LEVELS.flatMap((l) => l.modules).map((m) => m.lessons.filter((x) => isPassed(s, x.id)).length)) },
+  { id: 'module', name: 'Primer módulo', description: 'Completa un módulo entero', icon: 'cube', get goal() { return LEVELS[0].modules[0].lessons.length }, value: (s) => Math.max(...LEVELS.flatMap((l) => l.modules).map((m) => m.lessons.filter((x) => isPassed(s, x.id)).length)) },
   { id: 'words100', name: 'Cien palabras', description: 'Aprende 100 palabras', icon: 'book-alt', goal: 100, value: learned },
   { id: 'week', name: 'Semana perfecta', description: '7 días seguidos estudiando', icon: 'flame', goal: 7, value: (s) => bestStreak(activeDays(s)) },
   { id: 'days30', name: 'Constancia', description: '30 días de aprendizaje', icon: 'calendar', goal: 30, value: (s) => activeDays(s).size },
   { id: 'xp1000', name: 'Mil de experiencia', description: 'Acumula 1000 XP', icon: 'star', goal: 1000, value: (s) => s.xp },
   { id: 'perfect', name: 'Sin un fallo', description: 'Una lección con 100 % de aciertos', icon: 'bullseye', goal: 1, value: (s) => (Object.values(s.lessons).some((l) => l.best === 100) ? 1 : 0) },
   { id: 'mastered', name: 'Memoria de roble', description: 'Domina 50 palabras', icon: 'brain', goal: 50, value: (s) => Object.values(s.cards).filter(isMastered).length },
-  { id: 'level1', name: 'Primer nivel', description: 'Completa el nivel 1', icon: 'trophy', goal: levelSize(1), value: (s) => levelProgress(s, 1).done },
+  { id: 'level1', name: 'Primer nivel', description: 'Completa el nivel 1', icon: 'trophy', get goal() { return levelSize(1) }, value: (s) => levelProgress(s, 1).done },
 ]
 function levelSize(i: number) {
   return LEVELS[i - 1].modules.reduce((n, m) => n + m.lessons.length, 0)
@@ -129,7 +128,7 @@ function settle(before: State, state: State, today: string) {
   const oldStreak = currentStreak(activeDays(before), today)
   const streak = currentStreak(activeDays(s), today)
   if (streak > oldStreak && STREAK_MILESTONES.includes(streak)) {
-    celebrations.push({ icon: 'flame', title: `¡${streak} días de racha!`, text: 'Šaunu! La constancia es lo que hace que un idioma se quede.' })
+    celebrations.push({ icon: 'flame', title: `¡${streak} días de racha!`, text: 'La constancia es lo que hace que un idioma se quede.' })
   }
 
   for (const a of ACHIEVEMENTS) {

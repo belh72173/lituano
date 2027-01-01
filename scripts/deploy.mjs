@@ -9,7 +9,7 @@ const remote = git(['remote', 'get-url', 'origin'])
 const name = git(['config', 'user.name'])
 const email = git(['config', 'user.email'])
 
-const dir = mkdtempSync(join(tmpdir(), 'gintaras-pages-'))
+const dir = mkdtempSync(join(tmpdir(), 'amberlingo-pages-'))
 try {
   cpSync('dist', dir, { recursive: true })
   writeFileSync(join(dir, '.nojekyll'), '')

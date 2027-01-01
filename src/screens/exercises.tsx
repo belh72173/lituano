@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Icon, SpeakButton } from '../components/ui.tsx'
 import { tokens, type Exercise } from '../lib/exercises.ts'
+import { LANG } from '../data/languages.ts'
 import { pronounce } from '../lib/pronounce.ts'
 import { canRecognize, recognize, speak } from '../lib/speech.ts'
 import { useStore } from '../lib/store.ts'
@@ -12,12 +13,10 @@ export interface Result extends Verdict {
 }
 type Props<K extends Exercise['kind']> = { ex: Extract<Exercise, { kind: K }>; done: boolean; onAnswer: (r: Result) => void }
 
-const LT_KEYS = ['ą', 'č', 'ę', 'ė', 'į', 'š', 'ų', 'ū', 'ž']
-
 function LtKeys({ onKey }: { onKey: (k: string) => void }) {
   return (
-    <div className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Letras lituanas">
-      {LT_KEYS.map((k) => (
+    <div className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Letras especiales">
+      {[...LANG.keys].map((k) => (
         <button key={k} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => onKey(k)} className="h-11 min-w-9 rounded-xl border-2 border-line bg-card text-lg font-bold active:bg-accent-soft">
           {k}
         </button>
@@ -123,7 +122,7 @@ function Typed({ ex, done, onAnswer }: Props<'type'>) {
       }}
     >
       <Prompt text={ex.prompt} audio={ex.speakPrompt} />
-      <input ref={ref} value={value} onChange={(e) => setValue(e.target.value)} disabled={done} lang={ex.lang} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done" aria-label="Tu respuesta" placeholder={ex.lang === 'lt' ? 'Escribe en lituano…' : 'Escribe en español…'} className="mt-5 w-full rounded-2xl border-2 border-line bg-card p-4 text-xl font-semibold outline-none focus:border-accent" />
+      <input ref={ref} value={value} onChange={(e) => setValue(e.target.value)} disabled={done} lang={ex.lang} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done" aria-label="Tu respuesta" placeholder={ex.lang === 'lt' ? `Escribe en ${LANG.name.toLowerCase()}…` : 'Escribe en español…'} className="mt-5 w-full rounded-2xl border-2 border-line bg-card p-4 text-xl font-semibold outline-none focus:border-accent" />
       {ex.lang === 'lt' && !done && <LtKeys onKey={(k) => { setValue((v) => v + k); ref.current?.focus() }} />}
       {!done && (
         <Button type="submit" className="mt-5" disabled={!value.trim()}>Comprobar</Button>
@@ -136,7 +135,7 @@ function Complete({ ex, done, onAnswer }: Props<'complete'>) {
   const [value, setValue] = useState('')
   const keys = useMemo(() => {
     const need = [...ex.missing]
-    const extra = shuffle([...'aąeęėiįyuųūosšczžčnrtlkmd'].filter((c) => !need.includes(c))).slice(0, Math.max(4, 8 - need.length))
+    const extra = shuffle([...new Set(LANG.cyrillic ? LANG.keys : `aeiousnrtlkmd${LANG.keys}`)].filter((c) => !need.includes(c))).slice(0, Math.max(4, 8 - need.length))
     // Las parejas con y sin marca son las que de verdad hay que distinguir.
     const twins = need.map(stripMarks).filter((c) => !need.includes(c))
     return shuffle([...new Set([...need, ...twins, ...extra])])

@@ -80,15 +80,14 @@ export const Empty = ({ title, text, children }: { title: string; text: string; 
   </Card>
 )
 
-/** Mascota propia: Gandras, una cigüeña (ave nacional de Lituania) posada en ámbar. */
+/** Logotipo: cigüeña (ave del este de Europa) con pico de ámbar sobre verde pino. Igual que scripts/make-icons.mjs. */
 export const Stork = ({ className = '' }: { className?: string }) => (
   <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-    <circle cx="50" cy="50" r="48" className="fill-accent-soft" />
-    <path d="M22 70c2-19 17-26 33-22l3-16c1-12 18-14 21-3 2 9-7 11-8 20-1 8 3 14-3 24-8 12-36 13-46-3z" fill="#fff" stroke="#2b2620" strokeWidth="2.5" />
-    <path d="M22 70c9-9 23-12 36-8-6 11-22 17-36 8z" fill="#2b2620" />
-    <path d="M77 27l19 9-20 0z" fill="#d9483b" />
-    <circle cx="70" cy="26" r="2.8" fill="#2b2620" />
-    <path d="M44 82v12m14-13v13" stroke="#d9483b" strokeWidth="3.5" strokeLinecap="round" />
+    <rect width="100" height="100" rx="24" fill="#163d32" />
+    <path d="M27 84C27 66 33 57 41 50c6-6 5-13 7-19 3-10 13-15 22-12 8 3 11 10 10 16L62 43c-7 6-6 13-5 21 1 8 0 14-2 20z" fill="#fff" />
+    <path d="M73 24l21 25-31-9z" fill="#f29a1f" />
+    <path d="M27 84c1-13 7-22 18-28-3 11-1 20 3 28z" fill="#f29a1f" />
+    <circle cx="65" cy="29" r="3.4" fill="#163d32" />
   </svg>
 )
 

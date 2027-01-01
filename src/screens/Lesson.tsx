@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bar, Button, Card, Confetti, Icon, Ring, SpeakButton, Stork } from '../components/ui.tsx'
 import { LESSON_BY_ID, LESSONS, WORD_BY_ID } from '../data/course.ts'
+import { LANG } from '../data/languages.ts'
 import type { Lesson as LessonData } from '../data/types.ts'
 import type { Celebration } from '../lib/game.ts'
 import { completeLesson, gainXp, isUnlocked, XP_CORRECT } from '../lib/game.ts'
@@ -123,7 +124,7 @@ function Player({ lesson }: { lesson: LessonData }) {
             <div className="max-h-[38dvh] overflow-y-auto">
               <p className={`flex items-center gap-2 font-display text-xl font-extrabold ${result.skipped ? 'text-mute' : result.ok ? 'text-good' : 'text-bad'}`}>
                 <Icon name={result.skipped ? 'forward' : result.ok ? 'check-circle' : 'cross-circle'} />
-                {result.skipped ? 'Saltado' : result.ok ? 'Teisingai! ¡Correcto!' : 'No es correcto'}
+                {result.skipped ? 'Saltado' : result.ok ? `${LANG.praise}! ¡Correcto!` : 'No es correcto'}
               </p>
               {result.hint && <p className="mt-1 font-semibold">{result.hint}</p>}
               <p className="mt-2 text-sm"><span className="font-bold">Solución: </span>{result.solution}</p>
@@ -220,7 +221,7 @@ function Done({ lesson, summary }: { lesson: LessonData; summary: Summary }) {
     <div className="rise mx-auto max-w-md px-5 pt-10 pb-10 text-center">
       {summary.passed && <Confetti />}
       <Stork className="pop mx-auto size-28" />
-      <h1 className="mt-4 font-display text-3xl font-extrabold">{summary.passed ? 'Puikiai! ¡Lección superada!' : 'Casi lo tienes'}</h1>
+      <h1 className="mt-4 font-display text-3xl font-extrabold">{summary.passed ? `${LANG.praise}! ¡Lección superada!` : 'Casi lo tienes'}</h1>
       {!summary.passed && <p className="mt-2 text-mute">Necesitas un 60 % de aciertos para superarla. La segunda vuelta siempre sale mejor.</p>}
 
       <Card className="mt-6 flex items-center justify-center gap-6">
@@ -258,7 +259,7 @@ function Done({ lesson, summary }: { lesson: LessonData; summary: Summary }) {
         <p className="font-bold">{summary.newWords.length ? 'Palabras aprendidas' : 'Palabras practicadas'}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {(summary.newWords.length ? summary.newWords : lesson.words.map((w) => w.id)).map((w) => (
-            <span key={w} className="rounded-xl bg-line/60 px-3 py-1 text-sm font-semibold" title={WORD_BY_ID.get(w)?.es}>{w} · {WORD_BY_ID.get(w)?.es}</span>
+            <span key={w} className="rounded-xl bg-line/60 px-3 py-1 text-sm font-semibold" title={WORD_BY_ID.get(w)?.es}>{WORD_BY_ID.get(w)?.lt} · {WORD_BY_ID.get(w)?.es}</span>
           ))}
         </div>
       </Card>

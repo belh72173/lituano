@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Button, Card, Empty, Header, Icon, SectionTitle, SpeakButton } from '../components/ui.tsx'
 import { CATEGORIES, WORD_BY_ID, WORDS } from '../data/course.ts'
+import { LANG } from '../data/languages.ts'
 import type { Word } from '../data/types.ts'
 import { dayKey, parseDay } from '../lib/date.ts'
-import { pronounce, PRONUNCIATION_KEY } from '../lib/pronounce.ts'
+import { pronounce, pronunciationKey } from '../lib/pronounce.ts'
 import { go } from '../lib/router.ts'
 import { useVoice } from '../lib/speech.ts'
 import { isDue, isMastered } from '../lib/srs.ts'
@@ -37,9 +38,9 @@ export function Vocabulary() {
   const [limit, setLimit] = useState(30)
   const [open, setOpen] = useState<Word>()
 
-  const cards = Object.values(s.cards)
+  const cards = Object.entries(s.cards).filter(([id]) => WORD_BY_ID.has(id)).map(([, c]) => c)
   const mastered = cards.filter(isMastered).length
-  const counts = { due: deckWords(s, 'pendientes').length, weak: deckWords(s, 'falladas').length, fav: s.favorites.length, all: cards.length }
+  const counts = { due: deckWords(s, 'pendientes').length, weak: deckWords(s, 'falladas').length, fav: deckWords(s, 'favoritas').length, all: cards.length }
 
   const list = useMemo(() => {
     const q = stripMarks(query.trim().toLowerCase())
@@ -97,11 +98,11 @@ export function Vocabulary() {
       </Card>
 
       {!hasVoice && (
-        <p className="mt-4 rounded-2xl bg-accent-soft p-4 text-sm">Este dispositivo no tiene voz lituana instalada, así que no hay botones de audio. En Perfil → Audio tienes cómo activarla.</p>
+        <p className="mt-4 rounded-2xl bg-accent-soft p-4 text-sm">Este dispositivo no tiene voz en {LANG.name.toLowerCase()} instalada, así que no hay botones de audio. En Perfil → Audio tienes cómo activarla.</p>
       )}
 
       <SectionTitle aside={`${list.length} palabras`}>Diccionario</SectionTitle>
-      <input value={query} onChange={(e) => { setQuery(e.target.value); setLimit(30) }} type="search" placeholder="Buscar en lituano o español" aria-label="Buscar palabra" className="w-full rounded-2xl border-2 border-line bg-card px-4 py-3 outline-none focus:border-accent" />
+      <input value={query} onChange={(e) => { setQuery(e.target.value); setLimit(30) }} type="search" placeholder={`Buscar en ${LANG.name.toLowerCase()} o español`} aria-label="Buscar palabra" className="w-full rounded-2xl border-2 border-line bg-card px-4 py-3 outline-none focus:border-accent" />
       <select value={category} onChange={(e) => { setCategory(Number(e.target.value)); setLimit(30) }} aria-label="Categoría temática" className="mt-2 w-full rounded-2xl border-2 border-line bg-card px-4 py-3 font-semibold">
         <option value={-1}>Todas las categorías</option>
         {CATEGORIES.map((c, i) => (
@@ -151,7 +152,7 @@ export function Vocabulary() {
             {s.cards[open.id] && <p className="mt-3 text-sm text-mute">{isMastered(s.cards[open.id]) ? 'Dominada' : 'En progreso'} · próximo repaso: {parseDay(s.cards[open.id].due <= today ? today : s.cards[open.id].due).toLocaleDateString('es')}</p>}
             <details className="mt-3 text-sm text-mute">
               <summary className="cursor-pointer font-bold">Cómo leer la pronunciación</summary>
-              <ul className="mt-2">{PRONUNCIATION_KEY.map(([k, v]) => <li key={k}><b>{k}</b>: {v}</li>)}</ul>
+              <ul className="mt-2">{pronunciationKey().map(([k, v]) => <li key={k}><b>{k}</b>: {v}</li>)}</ul>
             </details>
             <Button variant="soft" className="mt-5" onClick={() => toggleFavorite(open.id)}><Icon name="heart" /> {s.favorites.includes(open.id) ? 'Quitar de favoritas' : 'Guardar en favoritas'}</Button>
             <Button variant="ghost" className="mt-3" onClick={() => setOpen(undefined)}>Cerrar</Button>
